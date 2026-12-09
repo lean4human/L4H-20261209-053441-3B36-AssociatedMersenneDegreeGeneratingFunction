@@ -24,6 +24,30 @@
           "value": "该二元级数给出每个长度下的完整顶点度数分布，细化了顶点总数和边数。"
         }
       },
+      "review": {
+        "boundary_cases": "Section 1, p. 4, includes the empty word and the length-one word 0. Section 3.1, p. 7, lists 00 at length two and gives a conflicting zero-length count. The target uses the explicit §1 definition and counts one isolated vertex at each of these lengths.",
+        "correspondence": {
+          "conclusion": "The coefficient of x^n y^k of U/V gives the exact count for every n,k. With V(0,y)=1 the quotient is uniquely expressed by the registered series identity.",
+          "correspondence": "Cyclic modular indexing implements wraparound of runs, and a legal single-coordinate flip corresponds bijectively to a graph neighbor. The finite degree bound justifies truncation in y at each word length. The unit denominator identifies the cleared equality with the quotient.",
+          "definitions": "Vertices are labelled binary strings with cyclic maximal one-runs followed by longer zero runs. Edges join admissible strings that differ at one coordinate.",
+          "hypotheses": "The indices n and k are arbitrary natural numbers. Positive-length all-ones strings have no following zero run and are excluded. Periodic admissible words retain their labelled positions.",
+          "reviewer": "site-review-MMZywYAMjUScho5uvCeaQtrzvCIw9QKL4t3TvBef5J8",
+          "scope": "This resolves Question 6.2 for the graph of arXiv v1. Question 6.1 asks which lengths admit a Hamiltonian cycle or path. Question 6.3 counts induced hypercubes by dimension. The explicit formula comes from TrureTuring.",
+          "source_statement": "Jianxin Wei and Yujun Yang, Associated Mersenne graphs, arXiv:2407.08237v1, §6, Question 6.2, p. 18, asks how many vertices have degree k for each n and k. Section 1, pp. 3–4, defines the graphs."
+        },
+        "dependencies": "The target uses the graph of Wei and Yang §1 and Mathlib’s finite sets, polynomials and formal power series. The later full proof uses the pinned TrureTuring declaration and a Lean-checked numerator and denominator bridge.",
+        "domains": "A word is a function Fin n → Bool at each natural n, with no quotient by rotation. The coefficient ring is Polynomial ℤ in the degree variable.",
+        "evidence": {
+          "audit_sha256": "3aeb806698f250e7dd1c794a4dee5aee7481866bbc6c193975fd61e6111cea00",
+          "owner_pull_request": 1,
+          "proposal_sha256": "959decc7fe912e3c9df4b4a4378ec589423568e7695f9b79cc09952c90b8f61e"
+        },
+        "nonvacuity": "The total count at length zero is one. At length three the three distinct single-one words each have degree one, and the all-zero word has degree three.",
+        "preparer": "site-publication-ebb5f7600e6dfae3fd8e24e19d07c72f95b4426d",
+        "reviewer": "site-review-MMZywYAMjUScho5uvCeaQtrzvCIw9QKL4t3TvBef5J8",
+        "source_sha256": "5e552f61ec6579bf110700191419fc2dac81b567ed63f94fbba334bafc6f8318",
+        "target_digest": "c28261cdce890d0f5e47727f2b731cb132fd5372e5d2b2a0a152688e38c2f959"
+      },
       "source": {
         "authors": [
           "Jianxin Wei",
@@ -35,7 +59,7 @@
         "revision": "ebb5f7600e6dfae3fd8e24e19d07c72f95b4426d",
         "sha256": "5e552f61ec6579bf110700191419fc2dac81b567ed63f94fbba334bafc6f8318"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "c28261cdce890d0f5e47727f2b731cb132fd5372e5d2b2a0a152688e38c2f959"
     }
   }
