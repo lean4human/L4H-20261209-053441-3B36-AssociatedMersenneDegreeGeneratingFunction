@@ -1,0 +1,100 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Use binary words of length $n$ with labelled positions in cyclic order. Each maximal run of ones must be immediately followed by a strictly longer run of zeros. Distinct words related by rotation give distinct vertices.",
+      "id": "labelled-circular-vertices",
+      "lean_fragment": "def mersenneCyclicAdd {n : ℕ} (i : Fin n) (j : ℕ) : Fin n :=\n  letI : NeZero n := ⟨Nat.ne_of_gt (Nat.zero_lt_of_lt i.isLt)⟩\n  Fin.ofNat n (i.val + j)\n\ndef mersennePredecessor {n : ℕ} (i : Fin n) : Fin n :=\n  letI : NeZero n := ⟨Nat.ne_of_gt (Nat.zero_lt_of_lt i.isLt)⟩\n  Fin.ofNat n (i.val + n - 1)\n\ndef mersenneRunStart {n : ℕ} (w : Fin n → Bool) (i : Fin n) (r : ℕ) : Prop :=\n  w (mersennePredecessor i) = false ∧\n    (∀ j < r, w (mersenneCyclicAdd i j) = true) ∧\n    w (mersenneCyclicAdd i r) = false\n\n/-- The empty word is allowed. At positive lengths the word must contain a zero,\nand a run of r ones must be followed by at least r + 1 zeros. -/\ndef mersenneAdmissible {n : ℕ} (w : Fin n → Bool) : Prop :=\n  (n = 0 ∨ ∃ i, w i = false) ∧\n    ∀ i r, mersenneRunStart w i r →\n      ∀ j ≤ r, w (mersenneCyclicAdd (mersenneCyclicAdd i r) j) = false",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Two vertices are adjacent exactly when their Hamming distance is one.",
+      "id": "adjacency-and-degree-count",
+      "lean_fragment": "def mersenneFlip {n : ℕ} (w : Fin n → Bool) (i : Fin n) : Fin n → Bool :=\n  Function.update w i (!w i)\n\nnoncomputable def mersenneDegree {n : ℕ} (w : Fin n → Bool) : ℕ := by\n  classical\n  exact (Finset.univ.filter (fun i => mersenneAdmissible (mersenneFlip w i))).card\n\nnoncomputable def mersenneDegreeCount (n k : ℕ) : ℕ := by\n  classical\n  exact (Finset.univ.filter\n    (fun w : Fin n → Bool => mersenneAdmissible w ∧ mersenneDegree w = k)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The graph definition includes the empty word at $n=0$ and the single word $0$ at $n=1$. At $n=2$, only $00$ satisfies the run condition. Each of these three graphs has a single isolated vertex, so $N_n(k)$ is $1$ for $k=0$ and $0$ for $k>0$ at these lengths.",
+      "id": "initial-lengths",
+      "lean_fragment": "def mersenneAdmissible {n : ℕ} (w : Fin n → Bool) : Prop :=\n  (n = 0 ∨ ∃ i, w i = false) ∧\n    ∀ i r, mersenneRunStart w i r →\n      ∀ j ≤ r, w (mersenneCyclicAdd (mersenneCyclicAdd i r) j) = false\n\ndef mersenneFlip {n : ℕ} (w : Fin n → Bool) (i : Fin n) : Fin n → Bool :=\n  Function.update w i (!w i)\n\nnoncomputable def mersenneDegree {n : ℕ} (w : Fin n → Bool) : ℕ := by\n  classical\n  exact (Finset.univ.filter (fun i => mersenneAdmissible (mersenneFlip w i))).card\n\nnoncomputable def mersenneDegreeCount (n k : ℕ) : ℕ := by\n  classical\n  exact (Finset.univ.filter\n    (fun w : Fin n → Bool => mersenneAdmissible w ∧ mersenneDegree w = k)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $N_n(k)$ be the number of degree-$k$ vertices of the associated Mersenne graph $\\mathcal M_n$. Prove the following exact degree generating function:\n$$\nF(x,y)=\\sum_{n,k\\ge0}N_n(k)x^n y^k=\\frac{U(x,y)}{V(x,y)},\n$$",
+      "id": "all-degree-coefficients",
+      "lean_fragment": "noncomputable def mersenneDegreeCount (n k : ℕ) : ℕ := by\n  classical\n  exact (Finset.univ.filter\n    (fun w : Fin n → Bool => mersenneAdmissible w ∧ mersenneDegree w = k)).card\n\n/-- The power series index records word length and the polynomial exponent records degree. -/\nnoncomputable def mersenneDegreeSeries : PowerSeries (Polynomial ℤ) :=\n  PowerSeries.mk (fun n => ∑ k ∈ Finset.range (n + 1),\n    Polynomial.C (mersenneDegreeCount n k : ℤ) * Polynomial.X ^ k)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "where the polynomials in the fraction are given by\n$$\n\\begin{aligned}\nA &= 1-x^2,\\\\\nB &= x^3yA+x^5y^2,\\\\\nP &= (1-xy)A^2-BA+x(y-1)B^2,\\\\\nV &= PA^2,\\\\\nU &= \\bigl(1+x(1-y)+x^2(1-y^2)\\bigr)PA^2-xP_x A^2+2x A_x PA\\\\\n  &\\quad+x(1-y)P\\bigl(BA+x(B_x A-BA_x)\\bigr).\n\\end{aligned}\n$$\nSubscripts $x$ denote differentiation in the length variable $x$, with $y$ held fixed. Interpret the quotient as a formal power series in $x$ over $\\mathbb Z[y]$. Since $V(0,y)=1$, its coefficient $[x^n y^k]F$ determines the answer for every $n,k\\ge0$.",
+      "id": "rational-series-identity",
+      "lean_fragment": "noncomputable def mersenneX : Polynomial (Polynomial ℤ) := Polynomial.X\nnoncomputable def mersenneY : Polynomial (Polynomial ℤ) := Polynomial.C Polynomial.X\n\nnoncomputable def mersenneA : Polynomial (Polynomial ℤ) := 1 - mersenneX ^ 2\n\nnoncomputable def mersenneB : Polynomial (Polynomial ℤ) :=\n  mersenneX ^ 3 * mersenneY * mersenneA + mersenneX ^ 5 * mersenneY ^ 2\n\nnoncomputable def mersenneP : Polynomial (Polynomial ℤ) :=\n  (1 - mersenneX * mersenneY) * mersenneA ^ 2 - mersenneB * mersenneA +\n    mersenneX * (mersenneY - 1) * mersenneB ^ 2\n\nnoncomputable def mersenneDen : Polynomial (Polynomial ℤ) :=\n  mersenneP * mersenneA ^ 2\n\n/-- Derivatives are taken in the length variable, holding the degree variable fixed. -/\nnoncomputable def mersenneNum : Polynomial (Polynomial ℤ) :=\n  (1 + mersenneX * (1 - mersenneY) + mersenneX ^ 2 * (1 - mersenneY ^ 2)) *\n      mersenneP * mersenneA ^ 2 -\n    mersenneX * mersenneP.derivative * mersenneA ^ 2 +\n    2 * mersenneX * mersenneA.derivative * mersenneP * mersenneA +\n    mersenneX * (1 - mersenneY) * mersenneP *\n      (mersenneB * mersenneA +\n        mersenneX * (mersenneB.derivative * mersenneA - mersenneB * mersenneA.derivative))\n\ndef wishpool_target_prop : Prop :=\n  mersenneDegreeSeries * (mersenneDen : PowerSeries (Polynomial ℤ)) =\n    (mersenneNum : PowerSeries (Polynomial ℤ))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-ebb5f7600e6dfae3fd8e24e19d07c72f95b4426d",
+  "reading": {
+    "en": {
+      "contribution": "The target expresses an exact rational generating function for all degree-k counts of labelled cyclic words and uses the explicit small-length graph conventions in the paper.",
+      "credit": "Jianxin Wei and Yujun Yang pose Question 6.2 in Associated Mersenne graphs, arXiv:2407.08237v1 (11 July 2024), §6, p. 18. TrureTuring derives and proves the bivariate formula in DegreeGeneratingFunction.result at revision 837f9c718ae0607cf45876459311ba4677717d22. The literature verification covers arXiv v1.",
+      "motivation": "Question 6.2 asks for the full degree distribution. Vertex and edge totals recover only the sum of the histogram and its first degree-weighted sum.",
+      "statement": "Let $N_n(k)$ be the number of degree-$k$ vertices of the associated Mersenne graph $\\mathcal M_n$. Prove the following exact degree generating function:\n$$\nF(x,y)=\\sum_{n,k\\ge0}N_n(k)x^n y^k=\\frac{U(x,y)}{V(x,y)},\n$$\nwhere the polynomials in the fraction are given by\n$$\n\\begin{aligned}\nA &= 1-x^2,\\\\\nB &= x^3yA+x^5y^2,\\\\\nP &= (1-xy)A^2-BA+x(y-1)B^2,\\\\\nV &= PA^2,\\\\\nU &= \\bigl(1+x(1-y)+x^2(1-y^2)\\bigr)PA^2-xP_x A^2+2x A_x PA\\\\\n  &\\quad+x(1-y)P\\bigl(BA+x(B_x A-BA_x)\\bigr).\n\\end{aligned}\n$$\nSubscripts $x$ denote differentiation in the length variable $x$, with $y$ held fixed. Interpret the quotient as a formal power series in $x$ over $\\mathbb Z[y]$. Since $V(0,y)=1$, its coefficient $[x^n y^k]F$ determines the answer for every $n,k\\ge0$.",
+      "title": "Degree generating function of associated Mersenne graphs (Question 6.2)"
+    },
+    "zh": {
+      "contribution": "形式化目标以一个有理生成函数确定任意长度和度数下的顶点数，保留位置标号、循环游程条件及论文定义中的边界约定。",
+      "credit": "Jianxin Wei 与 Yujun Yang 在 2024 年 7 月 11 日的 arXiv:2407.08237v1 第 6 节第 18 页提出问题 6.2。TrureTuring 在固定提交 837f9c718ae0607cf45876459311ba4677717d22 给出二元公式及 Lean 证明。本次文献核对覆盖 arXiv v1。",
+      "motivation": "问题 6.2 要求对每一种度数精确计数。顶点总数和边数只给出度数分布的总和与一阶加权和。",
+      "statement": "设 $N_n(k)$ 为关联梅森图 $\\mathcal M_n$ 中度数为 $k$ 的顶点数。证明其度数生成函数满足\n$$\nF(x,y)=\\sum_{n,k\\ge0}N_n(k)x^n y^k=\\frac{U(x,y)}{V(x,y)},\n$$\n其中分子与分母由下列多项式给出\n$$\n\\begin{aligned}\nA &= 1-x^2,\\\\\nB &= x^3yA+x^5y^2,\\\\\nP &= (1-xy)A^2-BA+x(y-1)B^2,\\\\\nV &= PA^2,\\\\\nU &= \\bigl(1+x(1-y)+x^2(1-y^2)\\bigr)PA^2-xP_x A^2+2x A_x PA\\\\\n  &\\quad+x(1-y)P\\bigl(BA+x(B_x A-BA_x)\\bigr).\n\\end{aligned}\n$$\n下标 $x$ 表示对记录字串长度的变量 $x$ 求导，此时 $y$ 视为常量。在 $\\mathbb Z[y]$ 上将该分式展开为关于 $x$ 的形式幂级数。由于 $V(0,y)=1$，系数 $[x^n y^k]F$ 给出任意 $n,k\\ge0$ 的精确计数。",
+      "title": "关联梅森图的度数生成函数（问题 6.2）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-053441-3B36-AssociatedMersenneDegreeGeneratingFunction",
+  "review_scope": {
+    "boundary_cases": "Section 1, p. 4, includes the empty word and the length-one word 0. Section 3.1, p. 7, lists 00 at length two and gives a conflicting zero-length count. The target uses the explicit §1 definition and counts one isolated vertex at each of these lengths.",
+    "correspondence": {
+      "conclusion": "The coefficient of x^n y^k of U/V gives the exact count for every n,k. With V(0,y)=1 the quotient is uniquely expressed by the registered series identity.",
+      "correspondence": "Cyclic modular indexing implements wraparound of runs, and a legal single-coordinate flip corresponds bijectively to a graph neighbor. The finite degree bound justifies truncation in y at each word length. The unit denominator identifies the cleared equality with the quotient.",
+      "definitions": "Vertices are labelled binary strings with cyclic maximal one-runs followed by longer zero runs. Edges join admissible strings that differ at one coordinate.",
+      "hypotheses": "The indices n and k are arbitrary natural numbers. Positive-length all-ones strings have no following zero run and are excluded. Periodic admissible words retain their labelled positions.",
+      "reviewer": "site-review-MMZywYAMjUScho5uvCeaQtrzvCIw9QKL4t3TvBef5J8",
+      "scope": "This resolves Question 6.2 for the graph of arXiv v1. Question 6.1 asks which lengths admit a Hamiltonian cycle or path. Question 6.3 counts induced hypercubes by dimension. The explicit formula comes from TrureTuring.",
+      "source_statement": "Jianxin Wei and Yujun Yang, Associated Mersenne graphs, arXiv:2407.08237v1, §6, Question 6.2, p. 18, asks how many vertices have degree k for each n and k. Section 1, pp. 3–4, defines the graphs."
+    },
+    "dependencies": "The target uses the graph of Wei and Yang §1 and Mathlib’s finite sets, polynomials and formal power series. The later full proof uses the pinned TrureTuring declaration and a Lean-checked numerator and denominator bridge.",
+    "domains": "A word is a function Fin n → Bool at each natural n, with no quotient by rotation. The coefficient ring is Polynomial ℤ in the degree variable.",
+    "nonvacuity": "The total count at length zero is one. At length three the three distinct single-one words each have degree one, and the all-zero word has degree three.",
+    "preparer": "site-publication-ebb5f7600e6dfae3fd8e24e19d07c72f95b4426d",
+    "reviewer": "site-review-MMZywYAMjUScho5uvCeaQtrzvCIw9QKL4t3TvBef5J8",
+    "source_sha256": "5e552f61ec6579bf110700191419fc2dac81b567ed63f94fbba334bafc6f8318",
+    "target_digest": "c28261cdce890d0f5e47727f2b731cb132fd5372e5d2b2a0a152688e38c2f959"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Jianxin Wei",
+      "Yujun Yang"
+    ],
+    "locator": "arXiv:2407.08237v1, §6, Question 6.2, p. 18. Graph definition and initial conventions in §1, pp. 3–4.",
+    "path": "README.md",
+    "prior_credit": "Wei and Yang pose Question 6.2 and provide vertex totals and edge totals in §3. These give the sum of the degree counts and the degree-weighted sum. TrureTuring derives the complete bivariate series and proves its denominator-cleared identity in DegreeGeneratingFunction.result at the cited revision. The question's status is recorded for arXiv v1. The journal full text has yet to be verified.",
+    "revision": "ebb5f7600e6dfae3fd8e24e19d07c72f95b4426d",
+    "sha256": "5e552f61ec6579bf110700191419fc2dac81b567ed63f94fbba334bafc6f8318"
+  },
+  "source_digest": "5e552f61ec6579bf110700191419fc2dac81b567ed63f94fbba334bafc6f8318",
+  "sources": {
+    "README.md": {
+      "sha256": "5e552f61ec6579bf110700191419fc2dac81b567ed63f94fbba334bafc6f8318"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.Fintype.BigOperators\nimport Mathlib.Algebra.Polynomial.Derivative\nimport Mathlib.RingTheory.PowerSeries.Trunc\n\n/-- Add an offset to a labelled position, wrapping around the word. -/\ndef mersenneCyclicAdd {n : ℕ} (i : Fin n) (j : ℕ) : Fin n :=\n  letI : NeZero n := ⟨Nat.ne_of_gt (Nat.zero_lt_of_lt i.isLt)⟩\n  Fin.ofNat n (i.val + j)\n\ndef mersennePredecessor {n : ℕ} (i : Fin n) : Fin n :=\n  letI : NeZero n := ⟨Nat.ne_of_gt (Nat.zero_lt_of_lt i.isLt)⟩\n  Fin.ofNat n (i.val + n - 1)\n\ndef mersenneRunStart {n : ℕ} (w : Fin n → Bool) (i : Fin n) (r : ℕ) : Prop :=\n  w (mersennePredecessor i) = false ∧\n    (∀ j < r, w (mersenneCyclicAdd i j) = true) ∧\n    w (mersenneCyclicAdd i r) = false\n\n/-- The empty word is allowed. At positive lengths the word must contain a zero,\nand a run of r ones must be followed by at least r + 1 zeros. -/\ndef mersenneAdmissible {n : ℕ} (w : Fin n → Bool) : Prop :=\n  (n = 0 ∨ ∃ i, w i = false) ∧\n    ∀ i r, mersenneRunStart w i r →\n      ∀ j ≤ r, w (mersenneCyclicAdd (mersenneCyclicAdd i r) j) = false\n\ndef mersenneFlip {n : ℕ} (w : Fin n → Bool) (i : Fin n) : Fin n → Bool :=\n  Function.update w i (!w i)\n\nnoncomputable def mersenneDegree {n : ℕ} (w : Fin n → Bool) : ℕ := by\n  classical\n  exact (Finset.univ.filter (fun i => mersenneAdmissible (mersenneFlip w i))).card\n\nnoncomputable def mersenneDegreeCount (n k : ℕ) : ℕ := by\n  classical\n  exact (Finset.univ.filter\n    (fun w : Fin n → Bool => mersenneAdmissible w ∧ mersenneDegree w = k)).card\n\n/-- The power series index records word length and the polynomial exponent records degree. -/\nnoncomputable def mersenneDegreeSeries : PowerSeries (Polynomial ℤ) :=\n  PowerSeries.mk (fun n => ∑ k ∈ Finset.range (n + 1),\n    Polynomial.C (mersenneDegreeCount n k : ℤ) * Polynomial.X ^ k)\n\nnoncomputable def mersenneX : Polynomial (Polynomial ℤ) := Polynomial.X\nnoncomputable def mersenneY : Polynomial (Polynomial ℤ) := Polynomial.C Polynomial.X\n\nnoncomputable def mersenneA : Polynomial (Polynomial ℤ) := 1 - mersenneX ^ 2\n\nnoncomputable def mersenneB : Polynomial (Polynomial ℤ) :=\n  mersenneX ^ 3 * mersenneY * mersenneA + mersenneX ^ 5 * mersenneY ^ 2\n\nnoncomputable def mersenneP : Polynomial (Polynomial ℤ) :=\n  (1 - mersenneX * mersenneY) * mersenneA ^ 2 - mersenneB * mersenneA +\n    mersenneX * (mersenneY - 1) * mersenneB ^ 2\n\nnoncomputable def mersenneDen : Polynomial (Polynomial ℤ) :=\n  mersenneP * mersenneA ^ 2\n\n/-- Derivatives are taken in the length variable, holding the degree variable fixed. -/\nnoncomputable def mersenneNum : Polynomial (Polynomial ℤ) :=\n  (1 + mersenneX * (1 - mersenneY) + mersenneX ^ 2 * (1 - mersenneY ^ 2)) *\n      mersenneP * mersenneA ^ 2 -\n    mersenneX * mersenneP.derivative * mersenneA ^ 2 +\n    2 * mersenneX * mersenneA.derivative * mersenneP * mersenneA +\n    mersenneX * (1 - mersenneY) * mersenneP *\n      (mersenneB * mersenneA +\n        mersenneX * (mersenneB.derivative * mersenneA - mersenneB * mersenneA.derivative))\n\ndef wishpool_target_prop : Prop :=\n  mersenneDegreeSeries * (mersenneDen : PowerSeries (Polynomial ℤ)) =\n    (mersenneNum : PowerSeries (Polynomial ℤ))\n",
+    "state": "preparing",
+    "target_digest": "c28261cdce890d0f5e47727f2b731cb132fd5372e5d2b2a0a152688e38c2f959"
+  },
+  "target_id": "proposition"
+}

@@ -1,0 +1,73 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At n=0 the position type is empty. For r=0 the offset j=0 simply repeats the zero already required by the run-start predicate.",
+      "clause": "labelled-circular-vertices",
+      "conclusion": "A cyclic zero run of length s passes exactly when s≥r+1. Positive run starts range over all such runs, including those crossing the final position.",
+      "definitions": "The predecessor is i−1 modulo n. For r>0 a zero predecessor, r ones and a zero successor pick out a maximal cyclic one-run, as in §1 on pp. 3–4.",
+      "dependencies": "Fin.ofNat realizes wraparound for the positive length witnessed by any i : Fin n. Vertex membership is given directly by the frozen target.",
+      "hypotheses": "For positive n, existence of a zero excludes an all-ones word with no following zero run. Testing j≤r after the ones imposes the strictly longer zero run.",
+      "nonvacuity": "The all-zero word is admissible at every length. For n=3 the three rotations of 100 give three distinct labelled admissible words.",
+      "quantifiers": "For every natural length n, the quantification ranges over all Boolean functions on labelled Fin n and over each potential run start and length.",
+      "scope_and_credit": "Wei and Yang §1, pp. 3–4, defines the graph on binary strings. The individually listed rotations of 100 in §3.1, p. 7, confirm that no rotation quotient is taken.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty vertex has no positions and hence no neighbors. For all n the filter is a subset of Fin n, so degree k>n has no vertices.",
+      "clause": "adjacency-and-degree-count",
+      "conclusion": "The flips at distinct positions have distinct resulting words, hence the cardinality of the accepted positions is precisely the number of neighbors.",
+      "definitions": "Function.update changes exactly the chosen Boolean bit. Two admissible words at Hamming distance one have a unique differing position, which determines that update.",
+      "dependencies": "Mathlib provides finite enumeration and Function.update. The independently compiled correspondence check proves the one-bit flip characterization.",
+      "hypotheses": "The degree filter requires the resulting word to be admissible, and the vertex count also requires admissibility of the original word before it tests degree k.",
+      "nonvacuity": "At n=3, the vertex 000 has three one-bit neighbors, and 100, 010 and 001 each have only their one-bit neighbor 000.",
+      "quantifiers": "For every natural n and k, the count filters all labelled words of length n. The degree of an admissible word ranges over flips at every position.",
+      "scope_and_credit": "The adjacency is Wei and Yang §1, pp. 3–4, and the exact degree-k count is their Question 6.2, p. 18. The Fibonacci-run example cited there is a different graph.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The zero graph convention in §1 conflicts with the count zero in §3.1 and Theorem 3.1 as printed. The degree series follows the explicit vertex-set definition.",
+      "clause": "initial-lengths",
+      "conclusion": "Each of the first three graphs has exactly one vertex of degree zero, so its degree polynomial is the constant one.",
+      "definitions": "The empty position type supports exactly one word. At length one an admissible word must contain a zero. At length two an isolated one would need at least two zeros.",
+      "dependencies": "The exclusions follow from the frozen cyclic run condition and single-bit adjacency. The denominator-cleared identity retains the length-zero degree coefficient.",
+      "hypotheses": "The frozen statement explicitly uses the graph definition in §1, p. 4, including the empty word, and preserves the length-two list in §3.1, p. 7.",
+      "nonvacuity": "Each length has its unique all-zero word, with the empty word interpreted as the length-zero instance. None has a distinct admissible neighbor at these lengths.",
+      "quantifiers": "Lengths zero, one and two are included in the same natural-length definition and contribute coefficients for all natural degrees.",
+      "scope_and_credit": "The boundary conventions are documented against both locations in Wei and Yang v1. TrureTuring uses the same empty-word convention in its degree-series declaration.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At lengths zero through two the coefficients in x are each the constant polynomial 1. At any larger length the degree cutoff keeps each coefficient a polynomial.",
+      "clause": "all-degree-coefficients",
+      "conclusion": "Taking two coefficients recovers the exact vertex count N_n(k). Conversely all those counts determine the formal series by coefficient extensionality.",
+      "definitions": "PowerSeries.mk indexes word length n, and the coefficient at degree k of the resulting Polynomial ℤ records the cardinality cast to ℤ.",
+      "dependencies": "The checked coefficient readout uses finite polynomial sums and the upper bound given by Finset.card_filter_le. Neither analytical convergence nor a cutoff in n is used.",
+      "hypotheses": "The sum at length n contains the indices 0 through n. All higher-degree counts vanish because a vertex has at most n possible bit flips.",
+      "nonvacuity": "At length three the graph has histogram 3y+y³, so the target records information about individual degrees beyond the four vertices and three edges.",
+      "quantifiers": "The coefficient identity answers Question 6.2 for every pair of naturals n,k, including k=0 and k>n.",
+      "scope_and_credit": "Question 6.2 on p. 18 seeks the full count. Wei and Yang §3.1 gives vertex totals and §3.3 gives edge totals, which determine only the zeroth and first degree sums.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The constant term of U is 1. The boundary factors 1+x(1−y)+x²(1−y²) occur in both the manuscript and the exact polynomial numerator.",
+      "clause": "rational-series-identity",
+      "conclusion": "The Lean equation multiplies the degree series by V and equals U. Inverting V gives the specified quotient. The identity can also be read as a recursion for each length coefficient.",
+      "definitions": "Polynomial.X is the outer x. Polynomial.C Polynomial.X treats y as constant in x, so every displayed x-derivative is the corresponding outer polynomial derivative.",
+      "dependencies": "Writing R=B/A and D=P/A², the terms −xDₓ/D and x(1−y)(R+xRₓ) give the stated numerator over PA² by the quotient rule. The pinned Lean proof also checks both polynomial identities.",
+      "hypotheses": "At x=0, A=1, B=0, P=1 and V=1. Thus V is a unit in the formal series ring over ℤ[y].",
+      "nonvacuity": "The equality is about the graph-defined F with a specified U and V. With V(0,y)=1 and U(0,y)=1, coefficient recursion is unique and starts with the empty vertex.",
+      "quantifiers": "The equality is in ℤ[y][[x]], fixing all coefficients in word length and vertex degree simultaneously.",
+      "scope_and_credit": "The explicit formula is TrureTuring’s answer at 837f9c718ae0607cf45876459311ba4677717d22, DegreeGeneratingFunction.result. Wei and Yang pose the count in arXiv v1 §6 on p. 18.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "959decc7fe912e3c9df4b4a4378ec589423568e7695f9b79cc09952c90b8f61e",
+  "repository": "lean4human/L4H-20261209-053441-3B36-AssociatedMersenneDegreeGeneratingFunction",
+  "reviewer_operation": "site-review-MMZywYAMjUScho5uvCeaQtrzvCIw9QKL4t3TvBef5J8",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "In arXiv:2407.08237v1, Question 6.2 on p. 18 asks for every degree count in the labelled cyclic graph defined on pp. 3–4. The wraparound and maximal-run tests enforce every strictly longer following zero run. The single-bit update and filtering recover exactly the graph adjacency, with all natural indices represented by the two coefficient indices and degree bounded by length. The paper conflicts at n=0, and the frozen manuscript explicitly follows §1 and records the contrary §3.1 count. The denominator PA² has constant term one, so every count is recovered from the denominator-cleared identity. The frozen bilingual publication credits the question to Wei and Yang and the explicit generating function to TrureTuring. The Hamiltonian and induced-cube questions have distinct conclusions.",
+  "source_digest": "5e552f61ec6579bf110700191419fc2dac81b567ed63f94fbba334bafc6f8318",
+  "target_id": "proposition"
+}
