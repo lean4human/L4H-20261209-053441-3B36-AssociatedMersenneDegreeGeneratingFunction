@@ -9,5 +9,34 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-053441-3B36-AssociatedMersenneDegreeGeneratingFunction",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $N_n(k)$ be the number of degree-$k$ vertices of the associated Mersenne graph $\\mathcal M_n$. Prove the following exact degree generating function:\n$$\nF(x,y)=\\sum_{n,k\\ge0}N_n(k)x^n y^k=\\frac{U(x,y)}{V(x,y)},\n$$\nwhere the polynomials in the fraction are given by\n$$\n\\begin{aligned}\nA &= 1-x^2,\\\\\nB &= x^3yA+x^5y^2,\\\\\nP &= (1-xy)A^2-BA+x(y-1)B^2,\\\\\nV &= PA^2,\\\\\nU &= \\bigl(1+x(1-y)+x^2(1-y^2)\\bigr)PA^2-xP_x A^2+2x A_x PA\\\\\n  &\\quad+x(1-y)P\\bigl(BA+x(B_x A-BA_x)\\bigr).\n\\end{aligned}\n$$\nSubscripts $x$ denote differentiation in the length variable $x$, with $y$ held fixed. Interpret the quotient as a formal power series in $x$ over $\\mathbb Z[y]$. Since $V(0,y)=1$, its coefficient $[x^n y^k]F$ determines the answer for every $n,k\\ge0$.",
+          "title": "Degree generating function of associated Mersenne graphs (Question 6.2)",
+          "value": "The bivariate series gives the full vertex-degree distribution at every length, refining the vertex and edge totals."
+        },
+        "zh": {
+          "statement": "设 $N_n(k)$ 为关联梅森图 $\\mathcal M_n$ 中度数为 $k$ 的顶点数。证明其度数生成函数满足\n$$\nF(x,y)=\\sum_{n,k\\ge0}N_n(k)x^n y^k=\\frac{U(x,y)}{V(x,y)},\n$$\n其中分子与分母由下列多项式给出\n$$\n\\begin{aligned}\nA &= 1-x^2,\\\\\nB &= x^3yA+x^5y^2,\\\\\nP &= (1-xy)A^2-BA+x(y-1)B^2,\\\\\nV &= PA^2,\\\\\nU &= \\bigl(1+x(1-y)+x^2(1-y^2)\\bigr)PA^2-xP_x A^2+2x A_x PA\\\\\n  &\\quad+x(1-y)P\\bigl(BA+x(B_x A-BA_x)\\bigr).\n\\end{aligned}\n$$\n下标 $x$ 表示对记录字串长度的变量 $x$ 求导，此时 $y$ 视为常量。在 $\\mathbb Z[y]$ 上将该分式展开为关于 $x$ 的形式幂级数。由于 $V(0,y)=1$，系数 $[x^n y^k]F$ 给出任意 $n,k\\ge0$ 的精确计数。",
+          "title": "关联梅森图的度数生成函数（问题 6.2）",
+          "value": "该二元级数给出每个长度下的完整顶点度数分布，细化了顶点总数和边数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Jianxin Wei",
+          "Yujun Yang"
+        ],
+        "locator": "arXiv:2407.08237v1, §6, Question 6.2, p. 18. Graph definition and initial conventions in §1, pp. 3–4.",
+        "path": "README.md",
+        "prior_credit": "Wei and Yang pose Question 6.2 and provide vertex totals and edge totals in §3. These give the sum of the degree counts and the degree-weighted sum. TrureTuring derives the complete bivariate series and proves its denominator-cleared identity in DegreeGeneratingFunction.result at the cited revision. The question's status is recorded for arXiv v1. The journal full text has yet to be verified.",
+        "revision": "ebb5f7600e6dfae3fd8e24e19d07c72f95b4426d",
+        "sha256": "5e552f61ec6579bf110700191419fc2dac81b567ed63f94fbba334bafc6f8318"
+      },
+      "state": "preparing",
+      "target_digest": "c28261cdce890d0f5e47727f2b731cb132fd5372e5d2b2a0a152688e38c2f959"
+    }
+  }
 }
